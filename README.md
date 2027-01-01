@@ -75,7 +75,7 @@ vendor/bin/phinx migrate
 # Docker Image
 Build the image with:
 ```bash
-docker build -t rfmap:latest 
+docker build -t rfmap:latest .
 ```
 
 Run it with:

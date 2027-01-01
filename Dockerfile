@@ -1,5 +1,5 @@
 FROM ubuntu:latest
-RUN apt update && apt install git php7.0-zip composer nginx php-sqlite3 install network-manager php-cli -y
+RUN DEBIAN_FRONTEND=noninteractive apt-get update && apt-get install -y git php-zip composer nginx php-sqlite3 network-manager php-cli
 RUN cd /home && git clone https://github.com/onticsoluciones/RFMap.git
 RUN cd /home/RFMap && composer install && cp phinx.yml.dist phinx.yml && vendor/bin/phinx migrate
 RUN cd /home/RFMap/core && composer install

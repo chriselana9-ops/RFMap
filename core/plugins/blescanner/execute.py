@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import subprocess
 import time
 import re
@@ -12,9 +12,10 @@ def main():
         time.sleep(7)
         macs.kill()
         btmon_devices.kill()
-        f.close()
+        macs.wait()
+        btmon_devices.wait()
 
-    with open("/tmp/blescan", "r+") as f:
+    with open("/tmp/blescan", "r") as f:
         devices=f.read()
         
     partes1 = re.split("HCI Event",devices)
@@ -22,22 +23,24 @@ def main():
     devices = [parseDevice(parte) for parte in partesValidas]
     
     # Filtramos duplicados
-    map = {}
+    devices_by_id = {}
     for device in devices:
-        map[device['entity_id']] = device
+        devices_by_id[device['entity_id']] = device
         
     # Sacamos resultados por stdout
-    print(json.dumps(map.values()))
+    print(json.dumps(list(devices_by_id.values())))
         
 
 def isValid(data):
-    datapoints = 0
+    fields = set()
     for line in data.splitlines():
-        if "Address:" in line or \
-            "Name (complete):" in line or \
-            "RSSI:" in line:
-            datapoints += 1
-    return datapoints == 3
+        if "Address:" in line:
+            fields.add("address")
+        if "Name (complete):" in line:
+            fields.add("name")
+        if "RSSI:" in line:
+            fields.add("rssi")
+    return len(fields) == 3
 
 def parseDevice(data):
     device = {}
@@ -48,7 +51,7 @@ def parseDevice(data):
         if "Address:" in line:
             device['entity_id'] = line.strip().split()[1]
         if "Name (complete):" in line:
-            device['name'] = line.strip().split(":")[1].strip()
+            device['name'] = line.strip().split(":", 1)[1].strip()
         if "RSSI:" in line:
             device['rssi'] = float(line.strip().split()[1])
             

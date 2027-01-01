@@ -94,6 +94,7 @@ class PluginRepository extends Repository
     {
         $sql = 'SELECT name FROM plugins;';
         $command = $this->connection->prepare($sql);
+        $command->execute();
         
         return array_map(function($row)
         {

@@ -114,7 +114,7 @@ class TaskExecutor
 
         // If the task is a recurring one, reinsert it into the
         // queue to be executed after the specified interval
-        if($task->rescheduleAfter)
+        if(filter_var($task->rescheduleAfter, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false)
         {
             $task = $task->getRescheduledTask();
             $this->taskRepository->add($task);
@@ -125,15 +125,25 @@ class TaskExecutor
 
     /**
      * @param string $pluginName
-     * @param array $jsonArray
+     * @param mixed $jsonArray
      * @return DataPoint[]
      */
     private static function jsonToDataPoints($pluginName, $jsonArray)
     {
         $dataPoints = [];
+
+        if(!is_array($jsonArray))
+        {
+            return $dataPoints;
+        }
         
         foreach($jsonArray as $json)
         {
+            if(!is_array($json))
+            {
+                continue;
+            }
+
             // Verify that all required fields are present
             $requiredFields = [
                 'entity_id',
@@ -148,7 +158,7 @@ class TaskExecutor
             {
                 if (!array_key_exists($field, $json))
                 {
-                    continue;
+                    continue 2;
                 }
             }
 

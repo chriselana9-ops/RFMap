@@ -25,10 +25,15 @@ class UpdateScheduledTaskController extends Controller
         $pluginName = $this->parameters['name'];
 
         // Read new interval
-        $interval = $this->request->getContent();
+        $interval = trim($this->request->getContent());
         if(strlen($interval) > 0)
         {
-            $this->updateSchedule($pluginName, $interval);
+            $validatedInterval = filter_var($interval, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if($validatedInterval === false)
+            {
+                return new Response('Interval must be a positive integer', 400);
+            }
+            $this->updateSchedule($pluginName, $validatedInterval);
         }
         else
         {
