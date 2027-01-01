@@ -102,6 +102,11 @@ Bluetooth analyzer: scans BLE devices in enviroment and provide information like
 ## gsm_scan
 Scan GMS devices like BTS
 
+## freq_scanner
+Wideband RF frequency scanner and signal detector powered by `rtl_power_fftw`: sweeps a frequency range (default `433000000:447000000` Hz), estimates the noise floor using the median power, clusters active bins rising above the threshold (default `10` dB SNR), and reports peak frequency, bandwidth, SNR, and band label.
+
+Pass a custom range or center frequency as the task `entity_id` (e.g., `88M:108M` or `433.92M`), or configure via environment variables: `RFMAP_FREQ_RANGE`, `RFMAP_THRESHOLD_DB`, `RFMAP_BINS`, `RFMAP_TIME_SEC`, `RFMAP_GAIN`, and `RFMAP_DEVICE`.
+
 ### Prerequisites
 
 In order to prepare your environment to build from the sources you have to first install a couple of development libraries.

@@ -265,6 +265,7 @@ desired effect
                     </a>
                     <ul class="treeview-menu">
                         <li><a class="plugin" data-plugin="blescanner" href="#">BLE Scanner</a></li>
+                        <li><a class="plugin" data-plugin="freq_scanner" href="#">Frequency Scanner</a></li>
                         <li><a class="plugin" data-plugin="karma_detector" href="#">Karma Detector</a></li>
                         <li><a class="plugin" data-plugin="pmr_scan" href="#">PMR Scan</a></li>
                         <li><a class="plugin" data-plugin="wifiscanner" href="#">WiFi Scanner</a></li>
@@ -567,7 +568,18 @@ desired effect
                         }
                         else
                         {
-                            $(tr).addClass('nothl')
+                            $(tr).addClass('nothl');
+                        }
+                    }
+                    else if(plugin === 'freq_scanner')
+                    {
+                        if(data[i]['extra'] && data[i]['extra']['status'] === 'strong')
+                        {
+                            $(tr).addClass('highlight');
+                        }
+                        else
+                        {
+                            $(tr).addClass('nothl');
                         }
                     }
 
