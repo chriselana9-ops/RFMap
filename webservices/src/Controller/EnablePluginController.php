@@ -17,6 +17,7 @@ class EnablePluginController extends Controller
 
         // Update the plugin state in the database
         $connection = (new ConnectionFactory())->open($this->configuration->databasePath);
+        $connection->beginTransaction();
         
         $sql = 'UPDATE plugins SET enabled = 0;';
         $statement = $connection->prepare($sql);
@@ -27,6 +28,8 @@ class EnablePluginController extends Controller
         $statement->execute([
             'name' => $pluginName
         ]);
+
+        $connection->commit();
 
         return new Response('', 200);
     }

@@ -1,5 +1,6 @@
 #!/usr/bin/env php
 <?php
+$output = [];
 exec('nmcli -f ssid,bssid,mode,freq,rate,signal,security dev wifi', $output);
 
 // Sample output:
@@ -9,7 +10,7 @@ $data = [];
 $foundBssids = [];
 foreach($output as $line)
 {
-    preg_match('/^(.+)\s+(\S{2}:\S{2}:\S{2}:\S{2}:\S{2}:\S{2})\s+(\S+)\s+(\d+) MHz\s+(\d+ Mbit\/s)\s+(\d+)\s+(\S+)$/', $line, $matches);
+    preg_match('/^(.+?)\s+(\S{2}:\S{2}:\S{2}:\S{2}:\S{2}:\S{2})\s+(\S+)\s+(\d+) MHz\s+(\d+ Mbit\/s)\s+(\d+)\s*(.*)$/', $line, $matches);
     if($matches)
     {
         $bssid = trim($matches[2]);
@@ -29,7 +30,7 @@ foreach($output as $line)
             'extra' => [
                 'WiFiMode' => $matches[3],
                 'WiFiRate' => $matches[5],
-                'WiFiSecurity' => $matches[7]
+                'WiFiSecurity' => trim($matches[7])
             ]
         ];
     }

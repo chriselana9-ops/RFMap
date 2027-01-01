@@ -24,8 +24,20 @@ class UpdatePluginStateController extends Controller
         // Read plugin name
         $pluginName = $this->parameters['name'];
         
-        // Read new state (true or false)
-        $state = $this->request->getContent();
+        // Read new state (true/false or 1/0)
+        $rawState = strtolower(trim($this->request->getContent()));
+        if($rawState === '1' || $rawState === 'true')
+        {
+            $state = 1;
+        }
+        elseif($rawState === '0' || $rawState === 'false')
+        {
+            $state = 0;
+        }
+        else
+        {
+            return new Response('Invalid plugin state', 400);
+        }
         
         // Update the plugin state in the database
         $connection = (new ConnectionFactory())->open($this->configuration->databasePath);

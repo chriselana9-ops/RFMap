@@ -33,11 +33,12 @@
     $power = shell_exec('rtl_power_fftw -f 446006250:446093750');
 
     // Process scan results
-    foreach(preg_split("/((\r?\n)|(\r\n?))/", $power) as $line)
+    foreach(preg_split("/((\r?\n)|(\r\n?))/", (string) $power) as $line)
     {
-	if(substr_count($line, '#') || empty($line)) continue;
+	if(substr_count($line, '#') || empty(trim($line))) continue;
 
-	$bin = explode(' ', $line);
+	$bin = preg_split('/\s+/', trim($line));
+	if(count($bin) < 2) continue;
 
 	// Detected frequency and power
 	$freq_bin = (float)$bin[0];
@@ -53,12 +54,13 @@
 	}
     }
 
+    $pmr_json = [];
     for($i=1; $i<=8; $i++)
     {
 	$pmr_json[] = array(
 	    'entity_id' => $i,
 	    'name' => 'PMR '.$i,
-	    'frequency' => $channels[1]/1000000,
+	    'frequency' => $channels[$i]/1000000,
 	    'bandwidth' => 0.0125,
 	    'rssi' => $pmr[$i],
 	    'extra' => []

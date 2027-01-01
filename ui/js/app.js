@@ -26,7 +26,10 @@
 
                 taskResult[0].forEach(function(task)
                 {
-                    plugins[task.plugin].rescheduleAfter = task.reschedule_after;
+                    if (plugins[task.plugin])
+                    {
+                        plugins[task.plugin].rescheduleAfter = task.reschedule_after;
+                    }
                 });
 
                 var pluginArray = Object.keys(plugins).map(function (key) { return plugins[key]; });
@@ -39,7 +42,7 @@
         configuration.forEach(function(plugin)
         {
             var node = $("#plugin-template").clone().removeClass("collapse");
-            node.find(".plugin-name").html(plugin.name);
+            node.find(".plugin-name").text(plugin.name);
             node.find(".plugin-status").prop("checked", plugin.enabled).click(function()
             {
                 updatePluginState(plugin.name, this.checked);
@@ -55,7 +58,7 @@
     function updatePluginState(name, enable)
     {
         $.ajax({
-            url: serverUrl + "/plugin/" + name + "/state",
+            url: serverUrl + "/plugin/" + encodeURIComponent(name) + "/state",
             type: "PUT",
             data: enable ? '1' : '0',
             contentType: 'text/plain',
@@ -66,7 +69,7 @@
     function updateTaskSchedule(name, interval)
     {
         $.ajax({
-            url: serverUrl + "/task/" + name + "/interval",
+            url: serverUrl + "/task/" + encodeURIComponent(name) + "/interval",
             type: "PUT",
             data: interval,
             contentType: 'text/plain',
@@ -74,6 +77,9 @@
         });
     }
     
-    loadPluginsConfiguration(renderPluginsConfiguration);
+    if (ui.pluginContainer.length > 0)
+    {
+        loadPluginsConfiguration(renderPluginsConfiguration);
+    }
     
 })("http://localhost:9200");

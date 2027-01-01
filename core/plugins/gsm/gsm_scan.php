@@ -4,45 +4,45 @@
 
     /* GSM scanner */
 
+    $gsm_json = [];
+
     // Call to show 900MHz GSM BTS
     $gsm900 = shell_exec('kal -s GSM900');
 
     // Process 900MHz scan results
-    foreach(preg_split("/((\r?\n)|(\r\n?))/", $gsm900) as $line)
+    foreach(preg_split("/((\r?\n)|(\r\n?))/", (string) $gsm900) as $line)
     {
-	if(substr_count($line, 'GSM-900') || empty($line)) continue;
-
-	$bin = explode(' ', $line);
-
-	$gsm_json[] = array(
-	    'entity_id' => $bin[1],
-	    'name' => 'Canal '.$bin[1],
-	    'frequency' => substr(substr($bin[2], 0, -3), 1),
-	    'bandwidth' => 0.2,
-	    'rssi' => $bin[5],
-	    'extra' => []
-	);
+	if(preg_match('/chan:\s*(\d+)\s*\(([\d.]+)MHz[^)]*\)\s*power:\s*([-\d.]+)/i', $line, $matches))
+	{
+	    $gsm_json[] = array(
+		'entity_id' => $matches[1],
+		'name' => 'Canal '.$matches[1],
+		'frequency' => $matches[2],
+		'bandwidth' => 0.2,
+		'rssi' => $matches[3],
+		'extra' => []
+	    );
+	}
     }
 
     // Call to show 1800MHz GSM BTS
     $dcs1800 = shell_exec('kal -s DCS');
 
     // Process 1800MHz scan results
-    foreach(preg_split("/((\r?\n)|(\r\n?))/", $dcs1800) as $line)
+    foreach(preg_split("/((\r?\n)|(\r\n?))/", (string) $dcs1800) as $line)
     {
-	if(substr_count($line, 'DCS-1800') || empty($line)) continue;
-
-	$bin = explode(' ', $line);
-
-	$gsm_json[] = array(
-	    'entity_id' => $bin[1],
-	    'name' => 'Canal '.$bin[1],
-	    'frequency' => substr(substr($bin[2], 0, -3), 1),
-	    'bandwidth' => 0.2,
-	    'rssi' => $bin[5],
-	    'extra' => []
-	);
+	if(preg_match('/chan:\s*(\d+)\s*\(([\d.]+)MHz[^)]*\)\s*power:\s*([-\d.]+)/i', $line, $matches))
+	{
+	    $gsm_json[] = array(
+		'entity_id' => $matches[1],
+		'name' => 'Canal '.$matches[1],
+		'frequency' => $matches[2],
+		'bandwidth' => 0.2,
+		'rssi' => $matches[3],
+		'extra' => []
+	    );
+	}
     }
 
-    echo json_encode($pmr_json);
+    echo json_encode($gsm_json);
 ?>

@@ -6,6 +6,7 @@ use Ontic\RFMap\Webservices\Controller\Controller;
 use Ontic\RFMap\Webservices\Service\ConfigurationLoader;
 use Ontic\RFMap\Webservices\Util\RouteCollectionBuilder;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Exception\MethodNotAllowedException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
@@ -57,4 +58,10 @@ catch(ResourceNotFoundException $ex)
     // Route not found
     header(':', true, 404);
     echo '404 Not Found';
+}
+catch(MethodNotAllowedException $ex)
+{
+    // HTTP method not allowed for route
+    header('Allow: ' . implode(', ', $ex->getAllowedMethods()), true, 405);
+    echo '405 Method Not Allowed';
 }

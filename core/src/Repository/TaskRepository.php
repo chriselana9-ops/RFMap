@@ -15,8 +15,8 @@ class TaskRepository extends Repository
           SELECT tasks.* 
           FROM tasks 
           INNER JOIN plugins ON tasks.plugin = plugins.name
-          WHERE strftime(\'%s\', \'now\') >= run_at AND plugins.enabled = 1
-          ORDER BY run_at DESC 
+          WHERE CAST(strftime(\'%s\', \'now\') AS INTEGER) >= run_at AND plugins.enabled = 1
+          ORDER BY run_at ASC 
           LIMIT 1;';
         $command = $this->connection->prepare($sql);
         $command->execute();
@@ -38,14 +38,15 @@ class TaskRepository extends Repository
     public function add(Task $task)
     {
         $sql = '
-          INSERT INTO tasks(plugin, run_at, reschedule_after)
-          VALUES(:plugin, :run_at, :reschedule_after);';
+          INSERT INTO tasks(plugin, run_at, reschedule_after, entity_id)
+          VALUES(:plugin, :run_at, :reschedule_after, :entity_id);';
         
         $command = $this->connection->prepare($sql);
         $command->execute([
             'plugin' => $task->plugin,
             'run_at' => $task->runAt->format('U'),
-            'reschedule_after' => $task->rescheduleAfter
+            'reschedule_after' => $task->rescheduleAfter,
+            'entity_id' => $task->entityId
         ]);
     }
 
