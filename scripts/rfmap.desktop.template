@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=RFMap
+Comment=Radio Frequency Mapper (Web UI + RTL-SDR)
+Exec=__RFMAP_DIR__/scripts/launch-rfmap.sh
+Icon=__RFMAP_DIR__/ui/icons/icon-192.png
+Terminal=true
+Categories=Network;Utility;
+StartupNotify=true
